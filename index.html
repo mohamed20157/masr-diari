@@ -3,8 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مصر دياري</title>
-<meta name="description" content="مصر دياري حتى لو في الغربة. مغتربين سند لبعض: مبيت، توصيل حاجات، ومسافرين على نفس الطريق.">
+<title>مصر دياري | مجتمع المصريين المغتربين في السعودية</title>
+<link rel="canonical" href="https://masrdiari.work.gd/">
+<meta name="google-site-verification" content="S5R_KAnquSqMSJKHPIA2EKcc8dJzPxdG6MnsC-XhlcA">
+<meta name="theme-color" content="#0f766e">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="مصر دياري | مغتربين سند لبعض">
+<meta property="og:description" content="مجتمع المصريين في السعودية: مبيت، توصيل أغراض مع المسافرين، وأغراض للبيع.">
+<meta property="og:url" content="https://masrdiari.work.gd/">
+<meta property="og:image" content="https://masrdiari.work.gd/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://lvnvriszpujvekyehmap.supabase.co">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"مصر دياري","url":"https://masrdiari.work.gd/","inLanguage":"ar","description":"مجتمع المصريين المغتربين في السعودية للمبيت وتوصيل الأغراض وإعلانات البيع"}</script>
+<meta name="description" content="مصر دياري حتى لو في الغربة. مغتربين سند لبعض: مبيت، توصيل حاجات، مسافرين على نفس الطريق، وأغراض للبيع للمغتربين في السعودية.">
 <style>
 :root{--ink:#222;--mut:#6b6b6b;--line:#e4e4e4;--acc:#0f766e;--bg:#fff}
 *{box-sizing:border-box}
@@ -122,6 +134,7 @@ footer{padding:36px 16px;background:linear-gradient(180deg,transparent,rgba(15,1
 #prog{position:fixed;top:0;inset-inline:0;height:3px;z-index:20;background:linear-gradient(90deg,#f4c542,#15803d,#0f766e);transform-origin:right;transform:scaleX(0)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 body{min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}footer{margin-top:auto}.form>.card,.form .card{box-shadow:none;padding:0;background:transparent}
+.sale-meta{display:flex;justify-content:space-between;gap:12px;padding:12px 0;color:#0f766e}.sale-meta strong{font-size:21px}.photo-placeholder{border:1px dashed #a7c9c3;border-radius:12px;padding:14px;text-align:center;background:#f1f8f6;color:#5c746f;font-size:13px;margin:8px 0}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -157,7 +170,8 @@ function nav() {
   $('#nav').innerHTML = l.map(([u,t]) => `<a href="${u}" class="${h.split('?')[0]===u?'on':''}">${t}</a>`).join('');
 }
 const options = (arr, sel) => arr.map(c => `<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('');
-const cardHtml = (a, extra='') => { const k = kind(a.kind); return `<li class="lc" style="list-style:none"><div class="hero" style="background:${k[3]}"><span class="tag">${k[1]}</span>${k[2]}</div><div class="body"><div class="row2"><b>${esc(a.to_city ? a.city+' ← '+a.to_city : a.city)}</b><span class="sub">${a.is_demo?'<span class="demo">عينة</span>':esc(a.owner_name)}</span></div><div class="sub">${esc(a.title)}</div><div class="sub">${esc(a.detail)}</div><div class="date">${esc(a.ad_date)}</div>${extra}</div></li>`; };
+const saleInfo = a => a.kind==='sale' ? `<div class="sale-meta"><strong>${Number(a.price||0).toLocaleString('ar-SA')} ر.س</strong><span>${esc(a.item_condition||'مستعمل')}</span></div><div class="photo-placeholder">📷 لا توجد صور مرفوعة</div>` : '';
+const cardHtml = (a, extra='') => { const k = kind(a.kind); return `<li class="lc" style="list-style:none"><div class="hero" style="background:${k[3]}"><span class="tag">${k[1]}</span>${k[2]}</div><div class="body"><div class="row2"><b>${esc(a.to_city ? a.city+' ← '+a.to_city : a.city)}</b><span class="sub">${a.is_demo?'<span class="demo">عينة</span>':esc(a.owner_name)}</span></div><div class="sub">${esc(a.title)}</div>${saleInfo(a)}<div class="sub">${esc(a.detail)}</div><div class="date">${esc(a.ad_date)}</div>${extra}</div></li>`; };
 
 function sideHtml() {
   if (!SIDE.length) return '';
@@ -168,7 +182,8 @@ async function viewAds() {
   <div class="chips"><button class="chip ${filt.kind==='all'?'on':''}" data-k="all"><i>🌍</i>الكل</button>${KINDS_().map(k=>`<button class="chip ${filt.kind===k[0]?'on':''}" data-k="${k[0]}"><i>${k[2]}</i>${k[1]}</button>`).join('')}</div><div class="layout"><div><p class="muted" id="cnt">جاري التحميل...</p><ul class="grid" style="padding:0;margin:0" id="list"></ul></div>${sideHtml()}</div>`;
   $('#fc').onchange = e => { filt.city = e.target.value; viewAds(); }; $('#fd').onchange = e => { filt.after = e.target.value; viewAds(); }; $('#gs').onclick = viewAds;
   document.querySelectorAll('.chip').forEach(b => b.onclick = () => { filt.kind = b.dataset.k; viewAds(); });
-  let q = sb.from('ads').select('*').eq('status','approved').gte('ad_date', filt.after).order('ad_date');
+  let q = sb.from('ads').select('*').eq('status','approved').order('ad_date');
+  if(filt.kind==='all') q=q.or(`kind.eq.sale,ad_date.gte.${filt.after}`); else if(filt.kind!=='sale') q=q.gte('ad_date',filt.after);
   if (filt.kind !== 'all') q = q.eq('kind', filt.kind);
   if (filt.city) q = q.or(`city.eq.${filt.city},to_city.eq.${filt.city}`);
   const { data, error } = await q;
@@ -199,12 +214,12 @@ function needLogin(msg) { $('#app').innerHTML = `<div class="form"><div class="c
 
 function viewPost() {
   if (!profile) return needLogin('عشان تضيف إعلان لازم يكون عندك حساب.');
-  $('#app').innerHTML = `<div class="form"><h2>إعلان جديد</h2><label>النوع<select id="pk">${KINDS_().map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select></label><label>العنوان<input id="pt" maxlength="120"></label><label id="lc">المدينة<select id="pc">${options(CITIES)}</select></label><label id="lto" style="display:none">إلى<select id="pto">${options(CITIES)}</select></label><label>التاريخ<input type="date" id="pd" value="${new Date().toISOString().slice(0,10)}"></label><label>تفاصيل<input id="pdt" maxlength="300"></label><button class="btn solid" id="ps">أرسل للمراجعة</button><div id="pe" class="err"></div><p class="muted">الإعلان يظهر للناس بعد موافقة المشرف. لا تكتب رقم هاتفك أو عنوانك في الإعلان.</p></div>`;
-  $('#pk').onchange = e => { const t = kind(e.target.value)[4]; $('#lto').style.display = t ? '' : 'none'; $('#lc').firstChild.textContent = t ? 'من' : 'المدينة'; };
+  $('#app').innerHTML = `<div class="form"><h2>إعلان جديد</h2><label>النوع<select id="pk">${KINDS_().map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select></label><label>العنوان<input id="pt" maxlength="120"></label><label id="lc">المدينة<select id="pc">${options(CITIES)}</select></label><label id="lto" style="display:none">إلى<select id="pto">${options(CITIES)}</select></label><div id="sale-fields" hidden><label>السعر (ريال سعودي)<input id="pp" type="number" min="0" step="0.01" inputmode="decimal"></label><label>الحالة<select id="pcond"><option>مستعمل بحالة جيدة</option><option>جديد</option><option>يحتاج صيانة</option></select></label><div class="photo-placeholder">📷 رفع الصور غير متاح بعد في النسخة التجريبية</div></div><label>التاريخ<input type="date" id="pd" value="${new Date().toISOString().slice(0,10)}"></label><label>تفاصيل<input id="pdt" maxlength="300"></label><button class="btn solid" id="ps">أرسل للمراجعة</button><div id="pe" class="err"></div><p class="muted">الإعلان يظهر للناس بعد موافقة المشرف. لا تكتب رقم هاتفك أو عنوانك في الإعلان.</p></div>`;
+  $('#pk').onchange = e => { const t = kind(e.target.value)[4]; $('#lto').style.display = t ? '' : 'none'; $('#lc').firstChild.textContent = t ? 'من' : 'المدينة'; $('#sale-fields').hidden=e.target.value!=='sale'; };
   $('#ps').onclick = async () => {
     const k = $('#pk').value, t = $('#pt').value.trim(); if (!t) { $('#pe').textContent = 'اكتب عنوان الإعلان.'; return; }
-    const travel = kind(k)[4];
-    const { error } = await sb.from('ads').insert({ owner: profile.id, owner_name: profile.name, kind: k, title: t, city: $('#pc').value, to_city: travel ? $('#pto').value : null, ad_date: $('#pd').value, detail: $('#pdt').value.trim() });
+    const travel = kind(k)[4]; if(k==='sale' && ($('#pp').value==='' || !Number.isFinite(Number($('#pp').value)) || Number($('#pp').value)<0)){ $('#pe').textContent='اكتب سعر صحيح بالريال.'; return; }
+    const { error } = await sb.from('ads').insert({ owner: profile.id, owner_name: profile.name, kind: k, title: t, city: $('#pc').value, to_city: travel ? $('#pto').value : null, ad_date: $('#pd').value, detail: $('#pdt').value.trim(), price:k==='sale'?Number($('#pp').value):null, item_condition:k==='sale'?$('#pcond').value:null });
     if (error) $('#pe').textContent = error.message; else location.hash = '#/account';
   };
 }
@@ -240,7 +255,7 @@ async function viewAdmin() {
   const P = A.filter(a=>a.status==='pending'), OR = R.filter(r=>r.status==='open');
   const uname = id => (U.find(u=>u.id===id)||{}).name || '—';
   const T = [['home','نظرة عامة'],['ads','الإعلانات'],['users','الأعضاء'],['msgs','الرسائل'],['reps','البلاغات' + (OR.length?` (${OR.length})`:'')],['cats','الأقسام'],['side','إعلانات جانبية'],['set','الإعدادات']];
-  const adCard = (a, btns) => `<div class="card"><div class="row2"><b>${esc(a.title)}</b>${a.is_demo?'<span class="demo">عينة</span>':''}</div><div class="muted">${esc(kind(a.kind)[1])} · ${esc(a.owner_name)} · ${esc(a.city)}${a.to_city?' ← '+esc(a.to_city):''} · ${esc(a.ad_date)} · ${a.status==='approved'?'منشور':'معلق'}</div><div class="sub">${esc(a.detail)}</div><div class="flex">${btns}</div></div>`;
+  const adCard = (a, btns) => `<div class="card"><div class="row2"><b>${esc(a.title)}</b>${a.is_demo?'<span class="demo">عينة</span>':''}</div><div class="muted">${esc(kind(a.kind)[1])} · ${esc(a.owner_name)} · ${esc(a.city)}${a.to_city?' ← '+esc(a.to_city):''} · ${esc(a.ad_date)} · ${a.status==='approved'?'منشور':'معلق'}</div>${saleInfo(a)}<div class="sub">${esc(a.detail)}</div><div class="flex">${btns}</div></div>`;
   let body = '';
   if (admTab === 'home') body = `<div class="stats"><div class="stat"><b>${A.length}</b>إعلان</div><div class="stat"><b>${P.length}</b>بانتظار المراجعة</div><div class="stat"><b>${U.length}</b>عضو</div><div class="stat"><b>${M.length}</b>رسالة</div><div class="stat"><b>${OR.length}</b>بلاغ مفتوح</div><div class="stat"><b>${S.length}</b>إعلان جانبي</div></div><h2>بانتظار المراجعة</h2>${P.map(a=>adCard(a,`<button class="btn solid sm" data-ap="${a.id}">موافقة</button><button class="btn sm" data-del="${a.id}">رفض وحذف</button>`)).join('')||'<p class="muted">مفيش إعلانات معلقة.</p>'}`;
   if (admTab === 'ads') body = `<div class="flex"><button class="btn sm red" id="deldemo">حذف كل الإعلانات التجريبية</button></div>${A.map(a=>adCard(a,`${a.status==='approved'?`<button class="btn sm" data-un="${a.id}">إخفاء</button>`:`<button class="btn solid sm" data-ap="${a.id}">موافقة</button>`}<button class="btn sm red" data-del="${a.id}">حذف</button>`)).join('')||'<p class="muted">لا توجد إعلانات.</p>'}`;
