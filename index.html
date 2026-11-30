@@ -143,7 +143,9 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}
 .tools{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:8px 0 14px}.tools label{display:grid;gap:4px;font-size:12px;color:#555}.tools select,.tools input{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit}
 .btn.wa{background:#16a34a;color:#fff;border-color:#16a34a;text-decoration:none;display:inline-grid;place-items:center;padding:0 14px}
 #botfab{position:fixed;inset-inline-start:14px;bottom:14px;z-index:50;background:#0f766e;color:#fff;border:0;border-radius:999px;padding:12px 16px;font:inherit;font-weight:700;box-shadow:0 6px 18px #0004;cursor:pointer}#botbox{position:fixed;inset-inline-start:14px;bottom:70px;z-index:51;width:min(340px,calc(100vw - 28px));height:420px;max-height:70vh;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #0004;display:flex;flex-direction:column;overflow:hidden}#botbox[hidden]{display:none}#botbox .bh{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0f766e;color:#fff}#botx{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}#botmsgs{flex:1;overflow:auto;padding:10px;display:grid;gap:8px;align-content:start}.bm{background:#f1f5f4;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.6}.bm.me{background:#d9f2ec;justify-self:end}#botf{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}#botq{flex:1;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font:inherit}.bm a{color:#0f766e;font-weight:700}.bn{font-size:11px;padding:0 10px 8px}
+.steps{margin:0;padding-inline-start:20px;line-height:1.9}
 </style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f766e"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.svg">
 </head>
 <body>
 <div id="ban"></div>
@@ -173,7 +175,7 @@ async function loadProfile() {
   if (session) { const r = await sb.from('profiles').select('*').eq('id', session.user.id).single(); profile = r.data; }
 }
 function nav() {
-  const h = location.hash || '#/'; const l = [['#/','الإعلانات'],['#/post','أضف إعلان'],['#/account', profile ? 'حسابي' : 'دخول']];
+  const h = location.hash || '#/'; const l = [['#/','الإعلانات'],['#/post','أضف إعلان'],['#/help','كيف يعمل'],['#/account', profile ? 'حسابي' : 'دخول']];
   if (profile?.role === 'admin') l.push(['#/admin','لوحة التحكم']);
   $('#nav').innerHTML = l.map(([u,t]) => `<a href="${u}" class="${h.split('?')[0]===u?'on':''}">${t}</a>`).join('');
 }
@@ -330,7 +332,11 @@ function initBot() {
   $('#botx').onclick = () => { $('#botbox').hidden = true; };
   $('#botf').onsubmit = async e => { e.preventDefault(); const q = $('#botq').value.trim(); if (!q) return; $('#botq').value = ''; add(esc(q), true); if (!KB.length) await loadKb(); const r = botAnswer(q); add(r && r.length ? r.map(x => `<b>${esc(x.title)}</b><br>${linkify(x.body).replace(/\n/g, '<br>')}`).join('<hr>') : 'ما لقيتش إجابة جاهزة لسؤالك. جرّب كلمات تانية، أو تواصل مع إدارة الموقع من صفحة حسابك.'); };
 }
-function route() { initBot(); nav(); const h = (location.hash || '#/').split('?')[0]; ({ '#/': viewAds, '#/post': viewPost, '#/account': viewAccount, '#/admin': viewAdmin }[h] || viewAds)(); }
+
+function viewHelp() {
+  $('#app').innerHTML = `<div class="form"><h2>إزاي الموقع بيشتغل</h2><div class="card"><ol class="steps"><li>اعمل حساب وأكد الإيميل.</li><li>أضف إعلانك (مبيت، توصيل أغراض، سفر، أغراض للبيع).</li><li>المشرف بيراجع الإعلان وبعدها يظهر للناس.</li><li>اللي مهتم يراسلك داخل الموقع أو على واتساب لو سجلت رقمك.</li></ol></div><h2>نصايح أمان</h2><div class="card"><ul class="steps"><li>تأكد من هوية الطرف الآخر قبل أي اتفاق.</li><li>ما تتعاملش مالياً مع أي طرف خارج نطاق المنصة، والمنصة لا توفر دفعاً أو ضماناً مالياً حالياً.</li><li>ما تبعتش صور وثائقك أو بياناتك البنكية لحد.</li><li>قابل الناس في مكان عام، وما تسلمش أغراضك لحد من غير ما تتأكد.</li><li>لو شفت إعلان مشبوه اضغط "إبلاغ".</li></ul></div><h2>قواعد الموقع</h2><div class="card"><ul class="steps"><li>إعلانات حقيقية فقط. الإعلانات المخالفة بتتحذف.</li><li>ممنوع المحتوى المسيء أو المخالف لأنظمة المملكة.</li><li>الموقع تجريبي حالياً، وبنطوره بناءً على آرائكم.</li></ul></div><a class="btn solid" style="display:inline-grid;place-items:center;text-decoration:none" href="#/">رجوع للإعلانات</a></div>`;
+}
+function route() { initBot(); nav(); const h = (location.hash || '#/').split('?')[0]; ({ '#/': viewAds, '#/post': viewPost, '#/account': viewAccount, '#/help': viewHelp, '#/admin': viewAdmin }[h] || viewAds)(); }
 window.addEventListener('hashchange', route);
 sb.auth.onAuthStateChange(() => {});
 await loadConfig(); await loadProfile(); route();
