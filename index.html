@@ -154,7 +154,7 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}
 <main class="wrap" id="app"></main>
 <footer id="foot"></footer>
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from './supabase.js';
 const sb = createClient('https://lvnvriszpujvekyehmap.supabase.co', 'sb_publishable_wqn6uzZR9PTZYeWwQOnVaQ_RZxJlJwb');
 let CATS = [], SET = {}, SIDE = [], VER = new Set();
 const KINDS_ = () => CATS.filter(c=>c.active).map(c=>[c.key,c.label,c.icon,c.color,c.route]);
