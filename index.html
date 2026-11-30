@@ -181,7 +181,7 @@ async function loadProfile() {
   if (session) { const r = await sb.from('profiles').select('*').eq('id', session.user.id).single(); profile = r.data; }
 }
 function nav() {
-  const h = location.hash || '#/'; const l = [['#/','الإعلانات'],['#/map','الخريطة'],['#/post','أضف إعلان'],['#/help','كيف يعمل'],['#/account', profile ? 'حسابي' : 'دخول']];
+  const h = location.hash || '#/'; const l = [['#/','الإعلانات'],['#/map','الخريطة'],['#/post','أضف إعلان'],['#/help','كيف يعمل'],['#/app','التطبيق'],['#/account', profile ? 'حسابي' : 'دخول']];
   if (profile?.role === 'admin') l.push(['#/admin','لوحة التحكم']);
   $('#nav').innerHTML = l.map(([u,t]) => `<a href="${u}" class="${h.split('?')[0]===u?'on':''}">${t}</a>`).join('');
 }
@@ -345,6 +345,10 @@ function initBot() {
   $('#botf').onsubmit = async e => { e.preventDefault(); const q = $('#botq').value.trim(); if (!q) return; $('#botq').value = ''; add(esc(q), true); if (!KB.length) await loadKb(); const r = botAnswer(q); add(r && r.length ? r.map(x => `<b>${esc(x.title)}</b><br>${linkify(x.body).replace(/\n/g, '<br>')}`).join('<hr>') : 'ما لقيتش إجابة جاهزة لسؤالك. جرّب كلمات تانية، أو تواصل مع إدارة الموقع من صفحة حسابك.'); };
 }
 
+function viewApp() {
+  const APK = 'https://github.com/mohamed20157/masr-diari/releases/download/android-latest/masr-diari.apk';
+  $('#app').innerHTML = `<div class="form"><h2>تطبيق مصر دياري للأندرويد</h2><div class="card"><p>نسخة تجريبية من التطبيق لموبايلات أندرويد. بتفتح نفس الموقع جوّه تطبيق، والتحديثات بتوصل تلقائي.</p><p><a class="btn" href="${APK}" download rel="noopener">⬇ تحميل التطبيق (APK)</a></p><ol class="steps"><li>اضغط زر التحميل وانتظر نزول الملف.</li><li>افتح الملف من التنزيلات. لو ظهرت رسالة "مصدر غير معروف" اسمح بالتثبيت من المتصفح.</li><li>اضغط تثبيت ثم افتح التطبيق.</li></ol><p class="muted">التطبيق غير منشور على Google Play. حمّله من هذه الصفحة فقط. وبعض الموبايلات ممكن تعرض تحذير أمان لأن النسخة تجريبية.</p><p class="muted">بديل: من متصفح كروم اختار "إضافة إلى الشاشة الرئيسية" لتثبيت الموقع كتطبيق.</p></div></div>`;
+}
 function viewHelp() {
   $('#app').innerHTML = `<div class="form"><h2>إزاي الموقع بيشتغل</h2><div class="card"><ol class="steps"><li>اعمل حساب وأكد الإيميل.</li><li>أضف إعلانك (مبيت، توصيل أغراض، سفر، أغراض للبيع).</li><li>المشرف بيراجع الإعلان وبعدها يظهر للناس.</li><li>اللي مهتم يراسلك داخل الموقع أو على واتساب لو سجلت رقمك.</li></ol></div><h2>نصايح أمان</h2><div class="card"><ul class="steps"><li>تأكد من هوية الطرف الآخر قبل أي اتفاق.</li><li>ما تتعاملش مالياً مع أي طرف خارج نطاق المنصة، والمنصة لا توفر دفعاً أو ضماناً مالياً حالياً.</li><li>ما تبعتش صور وثائقك أو بياناتك البنكية لحد.</li><li>قابل الناس في مكان عام، وما تسلمش أغراضك لحد من غير ما تتأكد.</li><li>لو شفت إعلان مشبوه اضغط "إبلاغ".</li></ul></div><h2>قواعد الموقع</h2><div class="card"><ul class="steps"><li>إعلانات حقيقية فقط. الإعلانات المخالفة بتتحذف.</li><li>ممنوع المحتوى المسيء أو المخالف لأنظمة المملكة.</li><li>الموقع تجريبي حالياً، وبنطوره بناءً على آرائكم.</li></ul></div><a class="btn solid" style="display:inline-grid;place-items:center;text-decoration:none" href="#/">رجوع للإعلانات</a></div>`;
 }
@@ -379,7 +383,7 @@ async function viewMap() {
   document.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => go('s', b.dataset.chip));
 }
 function go(kind, city) { if (kind === 's') { filt.city = city; location.hash = '#/'; } else { preCity = city; location.hash = '#/post'; } }
-function route() { initBot(); nav(); const h = (location.hash || '#/').split('?')[0]; ({ '#/': viewAds, '#/post': viewPost, '#/account': viewAccount, '#/help': viewHelp, '#/map': viewMap, '#/admin': viewAdmin }[h] || viewAds)(); }
+function route() { initBot(); nav(); const h = (location.hash || '#/').split('?')[0]; ({ '#/': viewAds, '#/post': viewPost, '#/account': viewAccount, '#/help': viewHelp, '#/app': viewApp, '#/map': viewMap, '#/admin': viewAdmin }[h] || viewAds)(); }
 window.addEventListener('hashchange', route);
 sb.auth.onAuthStateChange(() => {});
 await loadConfig(); await loadProfile(); route();
