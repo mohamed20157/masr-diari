@@ -134,7 +134,7 @@ footer{padding:36px 16px;background:linear-gradient(180deg,transparent,rgba(15,1
 #prog{position:fixed;top:0;inset-inline:0;height:3px;z-index:20;background:linear-gradient(90deg,#f4c542,#15803d,#0f766e);transform-origin:right;transform:scaleX(0)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 body{min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}footer{margin-top:auto}.form>.card,.form .card{box-shadow:none;padding:0;background:transparent}
-.sale-meta{display:flex;justify-content:space-between;gap:12px;padding:12px 0;color:#0f766e}.sale-meta strong{font-size:21px}.photo-placeholder{border:1px dashed #a7c9c3;border-radius:12px;padding:14px;text-align:center;background:#f1f8f6;color:#5c746f;font-size:13px;margin:8px 0}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.safety{font-size:12px;line-height:1.7;background:#fff8df;color:#72570e;border-radius:10px;padding:10px;margin:10px 0}.sale-meta{display:flex;justify-content:space-between;gap:12px;padding:12px 0;color:#0f766e}.sale-meta strong{font-size:21px}.photo-placeholder{border:1px dashed #a7c9c3;border-radius:12px;padding:14px;text-align:center;background:#f1f8f6;color:#5c746f;font-size:13px;margin:8px 0}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -170,8 +170,9 @@ function nav() {
   $('#nav').innerHTML = l.map(([u,t]) => `<a href="${u}" class="${h.split('?')[0]===u?'on':''}">${t}</a>`).join('');
 }
 const options = (arr, sel) => arr.map(c => `<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('');
+const safetyHtml = '<p class="safety">تأكد من هوية الطرف الآخر، ولا تتعامل مالياً مع أي طرف خارج نطاق المنصة. المنصة لا توفر دفعاً أو ضماناً مالياً حالياً.</p>';
 const saleInfo = a => a.kind==='sale' ? `<div class="sale-meta"><strong>${Number(a.price||0).toLocaleString('ar-SA')} ر.س</strong><span>${esc(a.item_condition||'مستعمل')}</span></div><div class="photo-placeholder">📷 لا توجد صور مرفوعة</div>` : '';
-const cardHtml = (a, extra='') => { const k = kind(a.kind); return `<li class="lc" style="list-style:none"><div class="hero" style="background:${k[3]}"><span class="tag">${k[1]}</span>${k[2]}</div><div class="body"><div class="row2"><b>${esc(a.to_city ? a.city+' ← '+a.to_city : a.city)}</b><span class="sub">${a.is_demo?'<span class="demo">عينة</span>':esc(a.owner_name)}</span></div><div class="sub">${esc(a.title)}</div>${saleInfo(a)}<div class="sub">${esc(a.detail)}</div><div class="date">${esc(a.ad_date)}</div>${extra}</div></li>`; };
+const cardHtml = (a, extra='') => { const k = kind(a.kind); return `<li class="lc" style="list-style:none"><div class="hero" style="background:${k[3]}"><span class="tag">${k[1]}</span>${k[2]}</div><div class="body"><div class="row2"><b>${esc(a.to_city ? a.city+' ← '+a.to_city : a.city)}</b><span class="sub">${a.is_demo?'<span class="demo">عينة</span>':esc(a.owner_name)}</span></div><div class="sub">${esc(a.title)}</div>${saleInfo(a)}<div class="sub">${esc(a.detail)}</div><div class="date">${esc(a.ad_date)}</div>${safetyHtml}${extra}</div></li>`; };
 
 function sideHtml() {
   if (!SIDE.length) return '';
@@ -205,7 +206,7 @@ async function openChat(a) {
   if (box.innerHTML) { box.innerHTML = ''; return; }
   if (!profile) { box.innerHTML = '<p class="muted">سجّل دخول عشان تراسل صاحب الإعلان. <a href="#/account">دخول</a></p>'; return; }
   if (a.owner === profile.id) { box.innerHTML = '<p class="muted">ده إعلانك.</p>'; return; }
-  box.innerHTML = `<div class="form" style="margin:8px 0"><div id="m-${a.id}"></div><div class="flex"><input id="t-${a.id}" placeholder="رسالتك" style="flex:1;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px"><button class="btn solid" id="s-${a.id}">إرسال</button></div><div class="err" id="e-${a.id}"></div></div>`;
+  box.innerHTML = `<div class="form" style="margin:8px 0">${safetyHtml}<div id="m-${a.id}"></div><div class="flex"><input id="t-${a.id}" placeholder="رسالتك" style="flex:1;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px"><button class="btn solid" id="s-${a.id}">إرسال</button></div><div class="err" id="e-${a.id}"></div></div>`;
   const load = async () => { const { data } = await sb.from('messages').select('*').eq('ad_id', a.id).or(`sender.eq.${profile.id},receiver.eq.${profile.id}`).order('created_at'); $('#m-'+a.id).innerHTML = (data||[]).map(m => `<div class="msg ${m.sender===profile.id?'me':''}">${esc(m.body)}</div>`).join(''); };
   await load();
   $('#s-'+a.id).onclick = async () => { const t = $('#t-'+a.id).value.trim(); if (!t) return; const { error } = await sb.from('messages').insert({ ad_id: a.id, sender: profile.id, sender_name: profile.name, receiver: a.owner, body: t }); if (error) $('#e-'+a.id).textContent = error.message; else { $('#t-'+a.id).value = ''; load(); } };
