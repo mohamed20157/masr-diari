@@ -1,0 +1,40 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build debug APK
+        run: |
+          mkdir app && cd app
+          npm init -y
+          npm i @capacitor/core @capacitor/cli @capacitor/android
+          mkdir www && echo '<!doctype html><title>مصر دياري</title>' > www/index.html
+          cat > capacitor.config.json <<'JSON'
+          {"appId":"work.gd.masrdiari","appName":"مصر دياري","webDir":"www","server":{"url":"https://masrdiari.work.gd/","cleartext":false,"allowNavigation":["masrdiari.work.gd","*.supabase.co","unpkg.com","*.tile.openstreetmap.org","wa.me"]}}
+          JSON
+          npx cap add android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/masr-diari.apk"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest -y --cleanup-tag || true
+          gh release create android-latest masr-diari.apk --title "تطبيق مصر دياري للأندرويد" --notes "APK تجريبي. الموقع: https://masrdiari.work.gd/"
