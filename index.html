@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مصر دياري</title>
+<meta name="description" content="مجتمع المصريين في السعودية: مبيت، توصيل حاجات، ومسافرين على نفس الطريق.">
+<style>
+:root{--ink:#222;--mut:#6b6b6b;--line:#e4e4e4;--acc:#0f766e;--bg:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.logo{font-weight:800;font-size:22px;color:var(--acc);text-decoration:none}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{padding:8px 12px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px}
+nav a.on{background:#f2f2f2;font-weight:600}
+main{padding:16px 0 60px}
+.search{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 6px;box-shadow:0 2px 10px rgba(0,0,0,.08);max-width:640px;margin:8px auto 16px}
+.sf{display:grid;padding:4px 16px;min-width:0}.sf+.sf{border-inline-start:1px solid var(--line)}
+.sf span{font-size:12px;font-weight:700}
+.sf select,.sf input{border:0;background:transparent;padding:0;min-height:24px;width:100%;color:var(--mut);font:inherit;font-size:14px;outline:0}
+.go{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--acc);border:0;cursor:pointer}
+.chips{display:flex;gap:22px;overflow-x:auto;padding:4px 2px 10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.chip{flex:none;display:grid;justify-items:center;gap:4px;min-height:44px;padding:4px 2px 8px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--mut);font:inherit;font-size:13px;cursor:pointer}
+.chip i{font-style:normal;font-size:22px}.chip.on{color:var(--ink);border-bottom-color:var(--ink)}
+.grid{display:grid;gap:22px;grid-template-columns:1fr}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}@media(min-width:960px){.grid{grid-template-columns:repeat(3,1fr)}}
+.hero{position:relative;aspect-ratio:4/3;border-radius:18px;display:grid;place-items:center;overflow:hidden;font-size:64px}
+.tag{position:absolute;top:12px;inset-inline-start:12px;padding:4px 10px;border-radius:999px;background:#fff;font-size:12px;font-weight:600}
+.body{display:grid;gap:3px;padding-top:10px}.row2{display:flex;justify-content:space-between;gap:8px}
+.sub{color:var(--mut);font-size:14px}.date{font-weight:700}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:10px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.btn.solid{background:var(--acc);border-color:var(--acc);color:#fff}.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.form{display:grid;gap:12px;max-width:520px;margin:0 auto}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.form input,.form select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--ink);background:#fff}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;color:var(--mut)}.stat b{display:block;font-size:24px;color:var(--ink)}
+.msg{max-width:85%;padding:8px 12px;border-radius:12px;background:#f2f2f2;justify-self:start}.msg.me{background:var(--acc);color:#fff;justify-self:end}
+.err{color:#b42318;font-size:14px}.ok{color:var(--acc);font-size:14px}.muted{color:var(--mut);font-size:14px}
+h2{margin:18px 0 8px;font-size:18px}.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:24px 16px}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><a class="logo" href="#/">مصر دياري</a><nav id="nav"></nav></div></header>
+<main class="wrap" id="app"></main>
+<footer>مصر دياري. نسخة تجريبية. تعامل مع الناس بحذر وراجع هوية المسافر قبل تسليم أي شيء.</footer>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const sb = createClient('https://lvnvriszpujvekyehmap.supabase.co', 'sb_publishable_wqn6uzZR9PTZYeWwQOnVaQ_RZxJlJwb');
+const KINDS = [['host','عندي مكان مبيت','🛏️','linear-gradient(135deg,#fde7d3,#f9c9a4)'],['need','عايز مكان','🏠','linear-gradient(135deg,#dff1ee,#a9d8d1)'],['carry','مسافر وأوصّل','✈️','linear-gradient(135deg,#dde8fb,#adc6f2)'],['send','عايز أبعت','📦','linear-gradient(135deg,#f5e3f0,#e3b4d6)']];
+const CITIES = ['الرياض','جدة','الدمام','المدينة','مكة','القاهرة','الجيزة','الإسكندرية','المنصورة','طنطا','أسيوط'];
+const kind = k => KINDS.find(x => x[0] === k);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let session = null, profile = null, filt = { kind: 'all', city: '', after: new Date().toISOString().slice(0,10) };
+
+async function loadProfile() {
+  const { data } = await sb.auth.getSession(); session = data.session; profile = null;
+  if (session) { const r = await sb.from('profiles').select('*').eq('id', session.user.id).single(); profile = r.data; }
+}
+function nav() {
+  const h = location.hash || '#/'; const l = [['#/','الإعلانات'],['#/post','أضف إعلان'],['#/account', profile ? 'حسابي' : 'دخول']];
+  if (profile?.role === 'admin') l.push(['#/admin','لوحة التحكم']);
+  $('#nav').innerHTML = l.map(([u,t]) => `<a href="${u}" class="${h.split('?')[0]===u?'on':''}">${t}</a>`).join('');
+}
+const options = (arr, sel) => arr.map(c => `<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('');
+const cardHtml = (a, extra='') => { const k = kind(a.kind); return `<li class="lc" style="list-style:none"><div class="hero" style="background:${k[3]}"><span class="tag">${k[1]}</span>${k[2]}</div><div class="body"><div class="row2"><b>${esc(a.to_city ? a.city+' ← '+a.to_city : a.city)}</b><span class="sub">${esc(a.owner_name)}</span></div><div class="sub">${esc(a.title)}</div><div class="sub">${esc(a.detail)}</div><div class="date">${esc(a.ad_date)}</div>${extra}</div></li>`; };
+
+async function viewAds() {
+  $('#app').innerHTML = `<div class="search"><label class="sf"><span>أين؟</span><select id="fc"><option value="">كل المدن</option>${options(CITIES, filt.city)}</select></label><label class="sf"><span>متى؟</span><input type="date" id="fd" value="${filt.after}"></label><button class="go" id="gs" aria-label="بحث"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></button></div>
+  <div class="chips"><button class="chip ${filt.kind==='all'?'on':''}" data-k="all"><i>🌍</i>الكل</button>${KINDS.map(k=>`<button class="chip ${filt.kind===k[0]?'on':''}" data-k="${k[0]}"><i>${k[2]}</i>${k[1]}</button>`).join('')}</div><p class="muted" id="cnt">جاري التحميل...</p><ul class="grid" style="padding:0;margin:0" id="list"></ul>`;
+  $('#fc').onchange = e => { filt.city = e.target.value; viewAds(); }; $('#fd').onchange = e => { filt.after = e.target.value; viewAds(); }; $('#gs').onclick = viewAds;
+  document.querySelectorAll('.chip').forEach(b => b.onclick = () => { filt.kind = b.dataset.k; viewAds(); });
+  let q = sb.from('ads').select('*').eq('status','approved').gte('ad_date', filt.after).order('ad_date');
+  if (filt.kind !== 'all') q = q.eq('kind', filt.kind);
+  if (filt.city) q = q.or(`city.eq.${filt.city},to_city.eq.${filt.city}`);
+  const { data, error } = await q;
+  if (error) { $('#cnt').innerHTML = `<span class="err">تعذر التحميل: ${esc(error.message)}</span>`; return; }
+  $('#cnt').textContent = `${data.length} إعلان`;
+  $('#list').innerHTML = data.length ? data.map(a => cardHtml(a, `<div><button class="btn solid" data-c="${a.id}">تواصل</button></div><div id="ch-${a.id}"></div>`)).join('') : '<p class="muted">مفيش إعلانات بالفلتر ده.</p>';
+  document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => openChat(data.find(a => a.id === b.dataset.c)));
+}
+async function openChat(a) {
+  const box = $('#ch-' + a.id);
+  if (box.innerHTML) { box.innerHTML = ''; return; }
+  if (!profile) { box.innerHTML = '<p class="muted">سجّل دخول عشان تراسل صاحب الإعلان. <a href="#/account">دخول</a></p>'; return; }
+  if (a.owner === profile.id) { box.innerHTML = '<p class="muted">ده إعلانك.</p>'; return; }
+  box.innerHTML = `<div class="form" style="margin:8px 0"><div id="m-${a.id}"></div><div class="flex"><input id="t-${a.id}" placeholder="رسالتك" style="flex:1;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px"><button class="btn solid" id="s-${a.id}">إرسال</button></div><div class="err" id="e-${a.id}"></div></div>`;
+  const load = async () => { const { data } = await sb.from('messages').select('*').eq('ad_id', a.id).or(`sender.eq.${profile.id},receiver.eq.${profile.id}`).order('created_at'); $('#m-'+a.id).innerHTML = (data||[]).map(m => `<div class="msg ${m.sender===profile.id?'me':''}">${esc(m.body)}</div>`).join(''); };
+  await load();
+  $('#s-'+a.id).onclick = async () => { const t = $('#t-'+a.id).value.trim(); if (!t) return; const { error } = await sb.from('messages').insert({ ad_id: a.id, sender: profile.id, sender_name: profile.name, receiver: a.owner, body: t }); if (error) $('#e-'+a.id).textContent = error.message; else { $('#t-'+a.id).value = ''; load(); } };
+}
+function needLogin(msg) { $('#app').innerHTML = `<div class="form"><div class="card"><b>لازم تسجل دخول</b><p class="muted">${msg}</p><a class="btn solid" style="display:inline-grid;place-items:center;text-decoration:none" href="#/account">دخول أو حساب جديد</a></div></div>`; }
+
+function viewPost() {
+  if (!profile) return needLogin('عشان تضيف إعلان لازم يكون عندك حساب.');
+  $('#app').innerHTML = `<div class="form"><h2>إعلان جديد</h2><label>النوع<select id="pk">${KINDS.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select></label><label>العنوان<input id="pt" maxlength="120"></label><label id="lc">المدينة<select id="pc">${options(CITIES)}</select></label><label id="lto" style="display:none">إلى<select id="pto">${options(CITIES)}</select></label><label>التاريخ<input type="date" id="pd" value="${new Date().toISOString().slice(0,10)}"></label><label>تفاصيل<input id="pdt" maxlength="300"></label><button class="btn solid" id="ps">أرسل للمراجعة</button><div id="pe" class="err"></div><p class="muted">الإعلان يظهر للناس بعد موافقة المشرف. لا تكتب رقم هاتفك أو عنوانك في الإعلان.</p></div>`;
+  $('#pk').onchange = e => { const t = ['carry','send'].includes(e.target.value); $('#lto').style.display = t ? '' : 'none'; $('#lc').firstChild.textContent = t ? 'من' : 'المدينة'; };
+  $('#ps').onclick = async () => {
+    const k = $('#pk').value, t = $('#pt').value.trim(); if (!t) { $('#pe').textContent = 'اكتب عنوان الإعلان.'; return; }
+    const travel = ['carry','send'].includes(k);
+    const { error } = await sb.from('ads').insert({ owner: profile.id, owner_name: profile.name, kind: k, title: t, city: $('#pc').value, to_city: travel ? $('#pto').value : null, ad_date: $('#pd').value, detail: $('#pdt').value.trim() });
+    if (error) $('#pe').textContent = error.message; else location.hash = '#/account';
+  };
+}
+function viewLogin() {
+  let up = true;
+  const draw = () => { $('#app').innerHTML = `<div class="form"><div class="flex"><button class="btn ${up?'solid':''}" id="m1">حساب جديد</button><button class="btn ${up?'':'solid'}" id="m2">دخول</button></div>${up?'<label>الاسم<input id="an" autocomplete="name"></label>':''}<label>البريد<input id="ae" type="email" autocomplete="email"></label><label>كلمة المرور (6 أحرف على الأقل)<input id="ap" type="password" autocomplete="${up?'new-password':'current-password'}"></label><button class="btn solid" id="ag">${up?'إنشاء الحساب':'دخول'}</button><div id="ax" class="err"></div></div>`;
+    $('#m1').onclick = () => { up = true; draw(); }; $('#m2').onclick = () => { up = false; draw(); };
+    $('#ag').onclick = async () => {
+      const email = $('#ae').value.trim(), password = $('#ap').value; $('#ax').textContent = '';
+      const r = up ? await sb.auth.signUp({ email, password, options: { data: { name: $('#an').value.trim() } } }) : await sb.auth.signInWithPassword({ email, password });
+      if (r.error) { $('#ax').textContent = r.error.message; return; }
+      if (up && !r.data.session) { $('#ax').className = 'ok'; $('#ax').textContent = 'تم إنشاء الحساب. افتح بريدك واضغط رابط التأكيد ثم ادخل.'; return; }
+      await loadProfile(); route();
+    };
+  }; draw();
+}
+async function viewAccount() {
+  if (!profile) return viewLogin();
+  const [ads, msgs] = await Promise.all([sb.from('ads').select('*').eq('owner', profile.id).order('created_at',{ascending:false}), sb.from('messages').select('*, ads(title)').or(`sender.eq.${profile.id},receiver.eq.${profile.id}`).order('created_at',{ascending:false}).limit(50)]);
+  $('#app').innerHTML = `<div class="form"><h2>أهلاً ${esc(profile.name)}</h2><div class="muted">${esc(session.user.email)} · ${profile.role==='admin'?'مشرف':'عضو'}</div><h2>إعلاناتي (${(ads.data||[]).length})</h2>${(ads.data||[]).map(a=>`<div class="card"><b>${esc(a.title)}</b><div class="muted">${a.status==='approved'?'منشور':'بانتظار المراجعة'} · ${esc(a.ad_date)}</div><div><button class="btn sm" data-del="${a.id}">حذف</button></div></div>`).join('')||'<p class="muted">لسه ما أضفتش إعلان.</p>'}<h2>رسائلي (${(msgs.data||[]).length})</h2>${(msgs.data||[]).map(m=>`<div class="card"><div class="muted">${esc(m.ads?.title||'')}</div><div>${m.sender===profile.id?'أنت':esc(m.sender_name)}: ${esc(m.body)}</div></div>`).join('')||'<p class="muted">مفيش رسائل.</p>'}<button class="btn" id="lo">تسجيل خروج</button></div>`;
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await sb.from('ads').delete().eq('id', b.dataset.del); viewAccount(); });
+  $('#lo').onclick = async () => { await sb.auth.signOut(); await loadProfile(); location.hash = '#/'; route(); };
+}
+async function viewAdmin() {
+  if (profile?.role !== 'admin') return needLogin('هذه الصفحة للمشرف فقط.');
+  const [ads, users] = await Promise.all([sb.from('ads').select('*').order('created_at',{ascending:false}), sb.from('profiles').select('*').order('created_at')]);
+  const A = ads.data||[], U = users.data||[], P = A.filter(a=>a.status==='pending');
+  $('#app').innerHTML = `<div class="form" style="max-width:720px"><div class="stats"><div class="stat"><b>${A.length}</b>إعلان</div><div class="stat"><b>${P.length}</b>بانتظار المراجعة</div><div class="stat"><b>${U.length}</b>عضو</div></div><h2>بانتظار المراجعة</h2>${P.map(a=>`<div class="card"><b>${esc(a.title)}</b><div class="muted">${esc(a.owner_name)} · ${esc(a.city)}${a.to_city?' ← '+esc(a.to_city):''} · ${esc(a.ad_date)}</div><div class="sub">${esc(a.detail)}</div><div class="flex"><button class="btn solid sm" data-ap="${a.id}">موافقة</button><button class="btn sm" data-del="${a.id}">رفض</button></div></div>`).join('')||'<p class="muted">مفيش إعلانات معلقة.</p>'}<h2>الإعلانات المنشورة</h2>${A.filter(a=>a.status==='approved').map(a=>`<div class="card"><b>${esc(a.title)}</b><div class="muted">${esc(a.owner_name)}</div><div><button class="btn sm" data-del="${a.id}">حذف</button></div></div>`).join('')}<h2>الأعضاء</h2>${U.map(u=>`<div class="card"><b>${esc(u.name)}</b><div class="muted">${u.role==='admin'?'مشرف':'عضو'} · ${u.blocked?'محظور':'نشط'}</div>${u.role==='admin'?'':`<div><button class="btn sm" data-bl="${u.id}" data-v="${u.blocked}">${u.blocked?'إلغاء الحظر':'حظر'}</button></div>`}</div>`).join('')}</div>`;
+  document.querySelectorAll('[data-ap]').forEach(b => b.onclick = async () => { await sb.from('ads').update({ status: 'approved' }).eq('id', b.dataset.ap); viewAdmin(); });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await sb.from('ads').delete().eq('id', b.dataset.del); viewAdmin(); });
+  document.querySelectorAll('[data-bl]').forEach(b => b.onclick = async () => { await sb.from('profiles').update({ blocked: b.dataset.v !== 'true' }).eq('id', b.dataset.bl); viewAdmin(); });
+}
+function route() { nav(); const h = (location.hash || '#/').split('?')[0]; ({ '#/': viewAds, '#/post': viewPost, '#/account': viewAccount, '#/admin': viewAdmin }[h] || viewAds)(); }
+window.addEventListener('hashchange', route);
+sb.auth.onAuthStateChange(() => {});
+await loadProfile(); route();
+</script>
+</body>
+</html>
