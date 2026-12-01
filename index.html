@@ -174,7 +174,7 @@ async function loadConfig() {
   VER = new Set((vu.data||[]).map(x=>x.user_id));
   CATS = c.data || []; SET = Object.fromEntries((st.data||[]).map(r => [r.key, r.value])); SIDE = sd.data || [];
   $('#ban').innerHTML=''; const lines=(SET.ticker||'مصر دياري حتى لو في الغربة | مغتربين سند لبعض | مبيت، توصيل أغراض، وأغراض للبيع').split('|').map(x=>x.trim()).filter(Boolean); const seg=lines.map(t=>`<span><svg class="ticker-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7 18-4-7-7-4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10 14 7-7" stroke="currentColor" stroke-width="2"/></svg>${esc(t)}</span>`).join(''); $('#ticker').innerHTML=`<div class="ticker-track"><div>${seg}</div><div aria-hidden="true">${seg}</div></div>`;
-  $('#foot').textContent = SET.footer || '';
+  $('#foot').innerHTML = '<p><b>مصر دياري</b> مجتمع للمصريين المغتربين في السعودية، وهو غير ربحي.</p><p>قريباً صفحة للدعم المالي لتغطية مصاريف الموقع. <a href="#/support">اعرف أكتر</a></p>' + (SET.footer ? '<p>' + esc(SET.footer) + '</p>' : '');
 }
 async function loadProfile() {
   const { data } = await sb.auth.getSession(); session = data.session; profile = null;
@@ -350,6 +350,9 @@ function viewApp() {
   const APK = 'https://github.com/mohamed20157/masr-diari/releases/download/android-latest/masr-diari.apk';
   $('#app').innerHTML = `<div class="form"><h2>تطبيق مصر دياري للأندرويد</h2><div class="card"><p>نسخة تجريبية من التطبيق لموبايلات أندرويد. بتفتح نفس الموقع جوّه تطبيق، والتحديثات بتوصل تلقائي.</p><p><a class="btn solid" style="display:inline-flex;align-items:center;text-decoration:none" href="${APK}" download rel="noopener">⬇ تحميل التطبيق (APK)</a></p><ol class="steps"><li>اضغط زر التحميل وانتظر نزول الملف.</li><li>افتح الملف من التنزيلات. لو ظهرت رسالة "مصدر غير معروف" اسمح بالتثبيت من المتصفح.</li><li>اضغط تثبيت ثم افتح التطبيق.</li></ol><p class="muted">التطبيق غير منشور على Google Play. حمّله من هذه الصفحة فقط. وبعض الموبايلات ممكن تعرض تحذير أمان لأن النسخة تجريبية.</p><p class="muted">بديل: من متصفح كروم اختار "إضافة إلى الشاشة الرئيسية" لتثبيت الموقع كتطبيق.</p></div></div>`;
 }
+function viewSupport() {
+  $('#app').innerHTML = '<div class="card" style="max-width:640px;margin:24px auto;padding:20px"><h2>دعم مصر دياري</h2><p>مصر دياري مجتمع غير ربحي للمصريين المغتربين في السعودية.</p><p>بنجهّز صفحة للدعم المالي للمساهمة في مصاريف تشغيل الموقع.</p><p class="muted">الصفحة دي للمعلومات فقط حالياً. مفيش أي دفع أو تبرعات بتتم عن طريق الموقع دلوقتي، وأي طريقة دعم هتتعلن هنا رسمياً قبل ما تبدأ.</p><p><a href="#/">← الرجوع للإعلانات</a></p></div>';
+}
 function viewHelp() {
   $('#app').innerHTML = `<div class="form"><h2>إزاي الموقع بيشتغل</h2><div class="card"><ol class="steps"><li>اعمل حساب وأكد الإيميل.</li><li>أضف إعلانك (مبيت، توصيل أغراض، سفر، أغراض للبيع).</li><li>المشرف بيراجع الإعلان وبعدها يظهر للناس.</li><li>اللي مهتم يراسلك داخل الموقع أو على واتساب لو سجلت رقمك.</li></ol></div><h2>نصايح أمان</h2><div class="card"><ul class="steps"><li>تأكد من هوية الطرف الآخر قبل أي اتفاق.</li><li>ما تتعاملش مالياً مع أي طرف خارج نطاق المنصة، والمنصة لا توفر دفعاً أو ضماناً مالياً حالياً.</li><li>ما تبعتش صور وثائقك أو بياناتك البنكية لحد.</li><li>قابل الناس في مكان عام، وما تسلمش أغراضك لحد من غير ما تتأكد.</li><li>لو شفت إعلان مشبوه اضغط "إبلاغ".</li></ul></div><h2>قواعد الموقع</h2><div class="card"><ul class="steps"><li>إعلانات حقيقية فقط. الإعلانات المخالفة بتتحذف.</li><li>ممنوع المحتوى المسيء أو المخالف لأنظمة المملكة.</li><li>الموقع تجريبي حالياً، وبنطوره بناءً على آرائكم.</li></ul></div><a class="btn solid" style="display:inline-grid;place-items:center;text-decoration:none" href="#/">رجوع للإعلانات</a></div>`;
 }
@@ -384,7 +387,7 @@ async function viewMap() {
   document.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => go('s', b.dataset.chip));
 }
 function go(kind, city) { if (kind === 's') { filt.city = city; location.hash = '#/'; } else { preCity = city; location.hash = '#/post'; } }
-function route() { initBot(); nav(); const h = (location.hash || '#/').split('?')[0]; if (h.startsWith('#/ad/')) { viewAds(h.slice(5)); return; } ({ '#/': viewAds, '#/post': viewPost, '#/account': viewAccount, '#/help': viewHelp, '#/app': viewApp, '#/map': viewMap, '#/admin': viewAdmin }[h] || viewAds)(); }
+function route() { initBot(); nav(); const h = (location.hash || '#/').split('?')[0]; if (h.startsWith('#/ad/')) { viewAds(h.slice(5)); return; } ({ '#/': viewAds, '#/post': viewPost, '#/account': viewAccount, '#/help': viewHelp, '#/support': viewSupport, '#/app': viewApp, '#/map': viewMap, '#/admin': viewAdmin }[h] || viewAds)(); }
 window.addEventListener('hashchange', route);
 sb.auth.onAuthStateChange(() => {});
 await loadConfig(); await loadProfile(); route();
