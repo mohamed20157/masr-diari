@@ -526,5 +526,15 @@ document.addEventListener('mouseout',function(e){var c=e.target.closest&&e.targe
 var p=document.getElementById('prog');addEventListener('scroll',function(){var h=document.documentElement;p.style.transform='scaleX('+(h.scrollTop/(h.scrollHeight-h.clientHeight||1))+')'},{passive:true});
 })();
 </script>
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); }); }
+var deferredInstall = null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault(); deferredInstall = e;
+  var b = document.getElementById('installAppBtn'); if (b) b.style.display = 'flex';
+});
+function installApp(){ if (deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.finally(function(){ deferredInstall = null; var b=document.getElementById('installAppBtn'); if(b) b.style.display='none'; }); } }
+</script>
+<button id="installAppBtn" onclick="installApp()" style="display:none;position:fixed;bottom:18px;left:18px;z-index:9999;align-items:center;gap:6px;background:#0f766e;color:#fff;border:none;border-radius:999px;padding:12px 20px;font-family:inherit;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer">⬇ حمّل التطبيق</button>
 </body>
 </html>
