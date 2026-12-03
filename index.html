@@ -175,7 +175,7 @@ let session = null, profile = null, filt = { kind: 'all', city: '', after: new D
 async function loadConfig() {
   const [c, st, sd, vu] = await Promise.all([sb.from('categories').select('*').order('sort'), sb.from('settings').select('*'), sb.from('side_ads').select('*').order('created_at'), sb.from('verified_users').select('user_id')]);
   VER = new Set((vu.data||[]).map(x=>x.user_id));
-  CATS = c.data || []; SET = Object.fromEntries((st.data||[]).map(r => [r.key, r.value])); SIDE = sd.data || [];
+  CATS = c.data || []; SET = Object.fromEntries((st.data||[]).map(r => [r.key, r.value])); const today = new Date().toISOString().slice(0,10); SIDE = (sd.data || []).filter(x => x.active && (!x.starts_on || x.starts_on <= today) && (!x.ends_on || x.ends_on >= today));
   $('#ban').innerHTML=''; const lines=(SET.ticker||'مصر دياري حتى لو في الغربة | مغتربين سند لبعض | مبيت، توصيل أغراض، وأغراض للبيع').split('|').map(x=>x.trim()).filter(Boolean); const seg=lines.map(t=>`<span><svg class="ticker-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7 18-4-7-7-4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10 14 7-7" stroke="currentColor" stroke-width="2"/></svg>${esc(t)}</span>`).join(''); $('#ticker').innerHTML=`<div class="ticker-track"><div>${seg}</div><div aria-hidden="true">${seg}</div></div>`;
   $('#foot').innerHTML = '<p><b>مصر دياري</b> مجتمع للمصريين المغتربين في السعودية، وهو غير ربحي.</p><p>قريباً صفحة للدعم المالي لتغطية مصاريف الموقع. <a href="#/support">اعرف أكتر</a></p><p><a href="/privacy.html">الخصوصية</a> · <a href="/terms.html">الشروط</a></p>' + (SET.footer ? '<p>' + esc(SET.footer) + '</p>' : '');
 }
