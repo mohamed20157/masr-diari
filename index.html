@@ -207,7 +207,7 @@ async function viewAds(oneId) {
   <div class="chips"><button class="chip ${filt.kind==='all'?'on':''}" data-k="all"><i>🌍</i>الكل</button>${KINDS_().map(k=>`<button class="chip ${filt.kind===k[0]?'on':''}" data-k="${k[0]}"><i>${k[2]}</i>${k[1]}</button>`).join('')}</div><div class="tools"><label>ترتيب<select id="fs"><option value="date" ${filt.sort==='date'?'selected':''}>الأقرب تاريخاً</option><option value="new" ${filt.sort==='new'?'selected':''}>الأحدث</option><option value="low" ${filt.sort==='low'?'selected':''}>الأرخص</option></select></label><label>أقصى سعر (ر.س)<input id="fm" type="number" min="0" inputmode="numeric" value="${esc(filt.max)}" placeholder="بدون حد"></label></div><div class="layout"><div><p class="muted" id="cnt">جاري التحميل...</p><ul class="grid" style="padding:0;margin:0" id="list"></ul></div>${sideHtml()}</div>`;
   $('#fc').onchange = e => { filt.city = e.target.value; viewAds(); }; $('#fd').onchange = e => { filt.after = e.target.value; viewAds(); }; $('#gs').onclick = viewAds; $('#fs').onchange = e => { filt.sort = e.target.value; viewAds(); }; $('#fm').onchange = e => { filt.max = e.target.value; viewAds(); };
   document.querySelectorAll('.chip').forEach(b => b.onclick = () => { filt.kind = b.dataset.k; viewAds(); });
-  let q = sb.from('ads').select('*').eq('status','approved').order('ad_date');
+  let q = sb.from('ads').select('*').eq('status','approved').or('expires_at.is.null,expires_at.gt.' + new Date().toISOString()).order('ad_date');
   if (oneId) { q = q.eq('id', oneId); } else
   if(filt.kind==='all') q=q.or(`kind.eq.sale,ad_date.gte.${filt.after}`); else if(filt.kind!=='sale') q=q.gte('ad_date',filt.after);
   if (!oneId && filt.kind !== 'all') q = q.eq('kind', filt.kind);
@@ -423,7 +423,7 @@ let leafMap = null;
 async function viewMap() {
   $('#app').innerHTML = `<div class="form" style="max-width:none"><h2>خريطة الإعلانات</h2><p class="muted">اضغط على أي محافظة أو منطقة لتشوف عدد الإعلانات وتبحث فيها أو تضيف إعلان هناك.</p><div class="flex"><button class="btn sm ${mapCountry==='sa'?'solid':''}" data-mc="sa">السعودية</button><button class="btn sm ${mapCountry==='eg'?'solid':''}" data-mc="eg">مصر</button></div><div id="map" style="height:min(70vh,560px);border-radius:16px;margin:10px 0;border:1px solid var(--line)"></div><div id="mapchips" class="mapchips"></div></div>`;
   document.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => { mapCountry = b.dataset.mc; viewMap(); });
-  const [r] = await Promise.all([sb.from('ads').select('city,to_city').eq('status', 'approved'), loadLeaflet().catch(() => null)]);
+  const [r] = await Promise.all([sb.from('ads').select('city,to_city').eq('status', 'approved').or('expires_at.is.null,expires_at.gt.' + new Date().toISOString()), loadLeaflet().catch(() => null)]);
   const counts = {}; (r.data || []).forEach(a => new Set([a.city, a.to_city].filter(Boolean)).forEach(c => { const k = CITY_TO_MARK[c] || c; counts[k] = (counts[k] || 0) + 1; }));
   const g = GEO[mapCountry];
   if (!window.L) { $('#map').innerHTML = '<p class="muted" style="padding:20px">تعذر تحميل الخريطة. استخدم القائمة بالأسفل.</p>'; }
