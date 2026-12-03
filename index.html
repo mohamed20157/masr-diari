@@ -245,7 +245,7 @@ function audit(action, detail) { if (!profile || profile.role !== 'admin') retur
 function nav() {
   const h = location.hash || '#/'; const l = [['#/','الإعلانات'],['#/map','الخريطة'],['#/post','أضف إعلان'],['#/help','كيف يعمل'],['#/app','التطبيق'],['#/account', profile ? 'حسابي' : 'دخول']];
   if (profile?.role === 'admin') l.push(['#/admin','لوحة التحكم']);
-  $('#nav').innerHTML = l.map(([u,t]) => `<a href="${u}" class="${h.split('?')[0]===u?'on':''}">${t}</a>`).join('');
+  $('#nav').innerHTML = l.map(([u,t]) => u==='#/app' ? `<a href="${u}" onclick="event.preventDefault();toggleAppPanel()">${t}</a>` : `<a href="${u}" class="${h.split('?')[0]===u?'on':''}">${t}</a>`).join('');
 }
 const options = (arr, sel) => arr.map(c => `<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('');
 const safetyHtml = '<p class="safety">تأكد من هوية الطرف الآخر، ولا تتعامل مالياً مع أي طرف خارج نطاق المنصة. المنصة لا توفر دفعاً أو ضماناً مالياً حالياً.</p>';
@@ -537,14 +537,18 @@ window.addEventListener('beforeinstallprompt', function(e){
   e.preventDefault(); deferredInstall = e;
   var b = document.getElementById('installAppBtn'); if (b) b.style.display = 'flex';
 });
+function toggleAppPanel(){ var p=document.getElementById('appPanel'); if(!p) return; p.style.display = p.style.display==='flex' ? 'none' : 'flex'; }
 function installApp(){ if (deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.finally(function(){ deferredInstall = null; var b=document.getElementById('installAppBtn'); if(b) b.style.display='none'; }); } }
 </script>
-<div id="appDlBox" style="position:fixed;bottom:18px;left:18px;z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:78vw">
-<button id="installAppBtn" onclick="installApp()" style="display:none;align-items:center;gap:6px;background:#0f766e;color:#fff;border:none;border-radius:999px;padding:12px 20px;font-family:inherit;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer">⬇ حمّل التطبيق</button>
-<a href="https://github.com/mohamed20157/masr-diari/releases/download/android-latest/masr-diari.apk" download style="display:flex;align-items:center;gap:6px;background:#0f766e;color:#fff;text-decoration:none;border-radius:999px;padding:12px 20px;font-family:inherit;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)">🤖 تحميل تطبيق الأندرويد (APK)</a>
-<button onclick="var g=document.getElementById('iosGuide'); g.style.display = g.style.display==='none' ? 'block' : 'none'" style="display:flex;align-items:center;gap:6px;background:#fff;color:#0f766e;border:2px solid #0f766e;border-radius:999px;padding:10px 18px;font-family:inherit;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer">🍏 تثبيت على الآيفون</button>
-<div id="iosGuide" style="display:none;font-size:12px;line-height:1.8;color:#4a4036;background:rgba(255,250,240,.97);padding:10px 14px;border-radius:12px;border:1px solid #e8dcc8">1. افتحوا الموقع في سفاري<br>2. اضغطوا زرار المشاركة (المربع اللي فوقه سهم)<br>3. اختاروا "إضافة إلى الشاشة الرئيسية"<br>هيفتح كتطبيق مستقل بدون شريط سفاري</div>
-<div style="font-size:11px;line-height:1.5;color:#6b5d4f;background:rgba(255,250,240,.92);padding:4px 10px;border-radius:10px">عند تثبيت الـ APK فعّلوا "السماح بالتثبيت من مصادر غير معروفة" مرة واحدة</div>
+<div id="appFab" style="position:fixed;bottom:16px;left:16px;z-index:9999">
+<button onclick="toggleAppPanel()" aria-label="التطبيق" style="display:flex;align-items:center;gap:6px;background:#0f766e;color:#fff;border:none;border-radius:999px;padding:10px 16px;font-family:inherit;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer">📱 التطبيق</button>
+<div id="appPanel" style="display:none;position:absolute;bottom:54px;left:0;width:270px;max-width:82vw;background:#fffaf0;border:1px solid #e8dcc8;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:12px;flex-direction:column;gap:8px">
+<button id="installAppBtn" onclick="installApp()" style="display:none;align-items:center;gap:6px;background:#0f766e;color:#fff;border:none;border-radius:999px;padding:10px 16px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer">⬇ تثبيت مباشر من المتصفح</button>
+<a href="https://github.com/mohamed20157/masr-diari/releases/download/android-latest/masr-diari.apk" download style="display:flex;align-items:center;gap:6px;background:#0f766e;color:#fff;text-decoration:none;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:700">🤖 تحميل تطبيق الأندرويد (APK)</a>
+<div style="font-size:11px;line-height:1.5;color:#6b5d4f">عند تثبيت الـ APK فعّلوا "السماح بالتثبيت من مصادر غير معروفة" مرة واحدة</div>
+<button onclick="var g=document.getElementById('iosGuide'); g.style.display = g.style.display==='none' ? 'block' : 'none'" style="display:flex;align-items:center;gap:6px;background:#fff;color:#0f766e;border:2px solid #0f766e;border-radius:999px;padding:8px 16px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer">🍏 تثبيت على الآيفون</button>
+<div id="iosGuide" style="display:none;font-size:12px;line-height:1.8;color:#4a4036;background:#fff;padding:10px 12px;border-radius:10px;border:1px solid #e8dcc8">1. افتحوا الموقع في سفاري<br>2. اضغطوا زرار المشاركة (المربع اللي فوقه سهم)<br>3. اختاروا "إضافة إلى الشاشة الرئيسية"<br>هيفتح كتطبيق مستقل بدون شريط سفاري</div>
+</div>
 </div>
 </body>
 </html>
