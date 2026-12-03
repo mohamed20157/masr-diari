@@ -156,6 +156,7 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}
 <footer id="foot"></footer>
 <script type="module">
 import { createClient } from './supabase.js';
+const OAUTH_RETURN = /access_token|[?&]code=/.test(location.hash + location.search);
 const sb = createClient('https://lvnvriszpujvekyehmap.supabase.co', 'sb_publishable_wqn6uzZR9PTZYeWwQOnVaQ_RZxJlJwb');
 let CATS = [], SET = {}, SIDE = [], VER = new Set();
 const KINDS_ = () => CATS.filter(c=>c.active).map(c=>[c.key,c.label,c.icon,c.color,c.route]);
@@ -175,7 +176,7 @@ async function loadConfig() {
   VER = new Set((vu.data||[]).map(x=>x.user_id));
   CATS = c.data || []; SET = Object.fromEntries((st.data||[]).map(r => [r.key, r.value])); SIDE = sd.data || [];
   $('#ban').innerHTML=''; const lines=(SET.ticker||'مصر دياري حتى لو في الغربة | مغتربين سند لبعض | مبيت، توصيل أغراض، وأغراض للبيع').split('|').map(x=>x.trim()).filter(Boolean); const seg=lines.map(t=>`<span><svg class="ticker-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7 18-4-7-7-4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10 14 7-7" stroke="currentColor" stroke-width="2"/></svg>${esc(t)}</span>`).join(''); $('#ticker').innerHTML=`<div class="ticker-track"><div>${seg}</div><div aria-hidden="true">${seg}</div></div>`;
-  $('#foot').innerHTML = '<p><b>مصر دياري</b> مجتمع للمصريين المغتربين في السعودية، وهو غير ربحي.</p><p>قريباً صفحة للدعم المالي لتغطية مصاريف الموقع. <a href="#/support">اعرف أكتر</a></p>' + (SET.footer ? '<p>' + esc(SET.footer) + '</p>' : '');
+  $('#foot').innerHTML = '<p><b>مصر دياري</b> مجتمع للمصريين المغتربين في السعودية، وهو غير ربحي.</p><p>قريباً صفحة للدعم المالي لتغطية مصاريف الموقع. <a href="#/support">اعرف أكتر</a></p><p><a href="/privacy.html">الخصوصية</a> · <a href="/terms.html">الشروط</a></p>' + (SET.footer ? '<p>' + esc(SET.footer) + '</p>' : '');
 }
 async function loadProfile() {
   const { data } = await sb.auth.getSession(); session = data.session; profile = null;
@@ -259,7 +260,8 @@ function viewPost() {
 }
 function viewLogin() {
   let up = true;
-  const draw = () => { $('#app').innerHTML = `<div class="form"><div class="flex"><button class="btn ${up?'solid':''}" id="m1">حساب جديد</button><button class="btn ${up?'':'solid'}" id="m2">دخول</button></div>${up?'<label>الاسم<input id="an" autocomplete="name"></label>':''}<label>البريد<input id="ae" type="email" autocomplete="email"></label><label>كلمة المرور (6 أحرف على الأقل)<input id="ap" type="password" autocomplete="${up?'new-password':'current-password'}"></label><button class="btn solid" id="ag">${up?'إنشاء الحساب':'دخول'}</button><div id="ax" class="err"></div></div>`;
+  const draw = () => { $('#app').innerHTML = `<div class="form"><div class="flex"><button class="btn ${up?'solid':''}" id="m1">حساب جديد</button><button class="btn ${up?'':'solid'}" id="m2">دخول</button></div>${up?'<label>الاسم<input id="an" autocomplete="name"></label>':''}<label>البريد<input id="ae" type="email" autocomplete="email"></label><label>كلمة المرور (6 أحرف على الأقل)<input id="ap" type="password" autocomplete="${up?'new-password':'current-password'}"></label><button class="btn solid" id="ag">${up?'إنشاء الحساب':'دخول'}</button><div class="muted" style="text-align:center;margin:10px 0">أو</div><button class="btn" id="gg" style="width:100%;min-height:46px">الدخول بحساب جوجل</button><div id="ax" class="err"></div></div>`;
+    $('#gg').onclick = async () => { const r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } }); if (r.error) $('#ax').textContent = r.error.message; };
     $('#m1').onclick = () => { up = true; draw(); }; $('#m2').onclick = () => { up = false; draw(); };
     $('#ag').onclick = async () => {
       const email = $('#ae').value.trim(), password = $('#ap').value; $('#ax').textContent = '';
@@ -406,7 +408,7 @@ function setMeta(t, d) { document.title = t; const m = document.querySelector('m
 function seoMeta(h) { const m = SEOM[h] || SEOM['#/']; setMeta(m[0], m[1]); const el = document.getElementById('seo'); if (el) el.style.display = (h === '#/' || h === '') ? '' : 'none'; }
 function route() { initBot(); nav(); const h = (location.hash || '#/').split('?')[0]; seoMeta(h.startsWith('#/ad/') ? '#/' : h); if (h.startsWith('#/ad/')) { viewAds(h.slice(5)); return; } ({ '#/': viewAds, '#/post': viewPost, '#/account': viewAccount, '#/help': viewHelp, '#/support': viewSupport, '#/app': viewApp, '#/map': viewMap, '#/admin': viewAdmin }[h] || viewAds)(); }
 window.addEventListener('hashchange', route);
-sb.auth.onAuthStateChange(() => {});
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && OAUTH_RETURN) setTimeout(async () => { await loadProfile(); location.hash = '#/account'; route(); }, 0); });
 await loadConfig(); await loadProfile(); route();
 </script>
 <div id="prog"></div>
