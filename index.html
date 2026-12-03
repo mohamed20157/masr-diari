@@ -157,6 +157,7 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}
 <script type="module">
 import { createClient } from './supabase.js';
 const OAUTH_RETURN = /access_token|[?&]code=/.test(location.hash + location.search);
+const RECOVERY = /type=recovery/.test(location.hash + location.search);
 const sb = createClient('https://lvnvriszpujvekyehmap.supabase.co', 'sb_publishable_wqn6uzZR9PTZYeWwQOnVaQ_RZxJlJwb');
 let CATS = [], SET = {}, SIDE = [], VER = new Set();
 const KINDS_ = () => CATS.filter(c=>c.active).map(c=>[c.key,c.label,c.icon,c.color,c.route]);
@@ -260,9 +261,9 @@ function viewPost() {
 }
 function viewLogin() {
   let up = true;
-  const draw = () => { $('#app').innerHTML = `<div class="form"><div class="flex"><button class="btn ${up?'solid':''}" id="m1">حساب جديد</button><button class="btn ${up?'':'solid'}" id="m2">دخول</button></div>${up?'<label>الاسم<input id="an" autocomplete="name"></label>':''}<label>البريد<input id="ae" type="email" autocomplete="email"></label><label>كلمة المرور (6 أحرف على الأقل)<input id="ap" type="password" autocomplete="${up?'new-password':'current-password'}"></label><button class="btn solid" id="ag">${up?'إنشاء الحساب':'دخول'}</button><div class="muted" style="text-align:center;margin:10px 0">أو</div><button class="btn" id="gg" style="width:100%;min-height:46px">الدخول بحساب جوجل</button><div id="ax" class="err"></div></div>`;
+  const draw = () => { $('#app').innerHTML = `<div class="form"><div class="flex"><button class="btn ${up?'solid':''}" id="m1">حساب جديد</button><button class="btn ${up?'':'solid'}" id="m2">دخول</button></div>${up?'<label>الاسم<input id="an" autocomplete="name"></label>':''}<label>البريد<input id="ae" type="email" autocomplete="email"></label><label>كلمة المرور (6 أحرف على الأقل)<input id="ap" type="password" autocomplete="${up?'new-password':'current-password'}"></label><button class="btn solid" id="ag">${up?'إنشاء الحساب':'دخول'}</button><div class="muted" style="text-align:center;margin:10px 0">أو</div><button class="btn" id="gg" style="width:100%;min-height:46px">الدخول بحساب جوجل</button>${up?'':'<button class="btn" id="fg" style="width:100%">نسيت كلمة المرور؟</button>'}<div id="ax" class="err"></div></div>`;
     $('#gg').onclick = async () => { const r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } }); if (r.error) $('#ax').textContent = r.error.message; };
-    $('#m1').onclick = () => { up = true; draw(); }; $('#m2').onclick = () => { up = false; draw(); };
+    if (!up) $('#fg').onclick = async () => { const em = $('#ae').value.trim(); if (!em) { $('#ax').textContent = 'اكتب بريدك الأول وبعدين اضغط نسيت كلمة المرور.'; return; } const rr = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/' }); $('#ax').className = rr.error ? 'err' : 'ok'; $('#ax').textContent = rr.error ? rr.error.message : 'بعتنا لك رابط على بريدك. افتحه وحدد كلمة مرور جديدة.'; }; $('#m1').onclick = () => { up = true; draw(); }; $('#m2').onclick = () => { up = false; draw(); };
     $('#ag').onclick = async () => {
       const email = $('#ae').value.trim(), password = $('#ap').value; $('#ax').textContent = '';
       const r = up ? await sb.auth.signUp({ email, password, options: { data: { name: $('#an').value.trim() } } }) : await sb.auth.signInWithPassword({ email, password });
@@ -279,6 +280,10 @@ async function viewAccount() {
   sb.from('private_settings').select('value').eq('key','contact_phone').maybeSingle().then(r => { const v = r.data && r.data.value; if (v) $('#admwa').innerHTML = `<p><a class="btn solid wa" style="display:inline-grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${esc(v)}?text=${encodeURIComponent('السلام عليكم، عندي استفسار بخصوص موقع مصر دياري')}">تواصل مع إدارة الموقع عبر واتساب</a></p>`; });
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await sb.from('ads').delete().eq('id', b.dataset.del); viewAccount(); });
   $('#lo').onclick = async () => { await sb.auth.signOut(); await loadProfile(); location.hash = '#/'; route(); };
+}
+function viewReset() {
+  $('#app').innerHTML = `<div class="form"><h2>كلمة مرور جديدة</h2><label>كلمة المرور الجديدة (6 أحرف على الأقل)<input id="np" type="password" autocomplete="new-password"></label><button class="btn solid" id="ns">حفظ</button><div id="nx" class="err"></div></div>`;
+  $('#ns').onclick = async () => { const pw = $('#np').value; if (pw.length < 6) { $('#nx').textContent = 'كلمة المرور 6 أحرف على الأقل.'; return; } const rs = await sb.auth.updateUser({ password: pw }); if (rs.error) { $('#nx').textContent = rs.error.message; return; } $('#nx').className = 'ok'; $('#nx').textContent = 'تم تغيير كلمة المرور.'; await loadProfile(); setTimeout(() => { location.hash = '#/account'; route(); }, 800); };
 }
 let admTab = 'home';
 async function viewAdmin() {
@@ -406,9 +411,9 @@ const SEOM = {
 };
 function setMeta(t, d) { document.title = t; const m = document.querySelector('meta[name=description]'); if (m && d) m.setAttribute('content', d); const og = document.querySelector('meta[property="og:title"]'); if (og) og.setAttribute('content', t); }
 function seoMeta(h) { const m = SEOM[h] || SEOM['#/']; setMeta(m[0], m[1]); const el = document.getElementById('seo'); if (el) el.style.display = (h === '#/' || h === '') ? '' : 'none'; }
-function route() { initBot(); nav(); const h = (location.hash || '#/').split('?')[0]; seoMeta(h.startsWith('#/ad/') ? '#/' : h); if (h.startsWith('#/ad/')) { viewAds(h.slice(5)); return; } ({ '#/': viewAds, '#/post': viewPost, '#/account': viewAccount, '#/help': viewHelp, '#/support': viewSupport, '#/app': viewApp, '#/map': viewMap, '#/admin': viewAdmin }[h] || viewAds)(); }
+function route() { initBot(); nav(); const h = (location.hash || '#/').split('?')[0]; seoMeta(h.startsWith('#/ad/') ? '#/' : h); if (h.startsWith('#/ad/')) { viewAds(h.slice(5)); return; } ({ '#/': viewAds, '#/post': viewPost, '#/account': viewAccount, '#/help': viewHelp, '#/support': viewSupport, '#/app': viewApp, '#/map': viewMap, '#/admin': viewAdmin, '#/reset': viewReset }[h] || viewAds)(); }
 window.addEventListener('hashchange', route);
-sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && OAUTH_RETURN) setTimeout(async () => { await loadProfile(); location.hash = '#/account'; route(); }, 0); });
+sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { location.hash = '#/reset'; route(); return; } if (ev === 'SIGNED_IN' && OAUTH_RETURN && !RECOVERY) setTimeout(async () => { await loadProfile(); location.hash = '#/account'; route(); }, 0); });
 await loadConfig(); await loadProfile(); route();
 </script>
 <div id="prog"></div>
