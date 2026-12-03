@@ -197,7 +197,11 @@ footer a{color:#f4d66a}
 .tagline span{color:#a07c17!important;font-weight:700}
 .tagline::before,.tagline::after{display:none}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f766e"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f766e"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مصر دياري">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"مصر دياري","alternateName":"Masr Diari","url":"https://masrdiari.work.gd/","inLanguage":"ar","description":"إعلانات مجانية للمصريين المغتربين في السعودية: بيع وشراء، وظائف، مسافرين، توصيل أغراض.","audience":{"@type":"Audience","audienceType":"المصريون المغتربون في السعودية"}}
 </script>
@@ -535,6 +539,12 @@ window.addEventListener('beforeinstallprompt', function(e){
 });
 function installApp(){ if (deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.finally(function(){ deferredInstall = null; var b=document.getElementById('installAppBtn'); if(b) b.style.display='none'; }); } }
 </script>
-<button id="installAppBtn" onclick="installApp()" style="display:none;position:fixed;bottom:18px;left:18px;z-index:9999;align-items:center;gap:6px;background:#0f766e;color:#fff;border:none;border-radius:999px;padding:12px 20px;font-family:inherit;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer">⬇ حمّل التطبيق</button>
+<div id="appDlBox" style="position:fixed;bottom:18px;left:18px;z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:78vw">
+<button id="installAppBtn" onclick="installApp()" style="display:none;align-items:center;gap:6px;background:#0f766e;color:#fff;border:none;border-radius:999px;padding:12px 20px;font-family:inherit;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer">⬇ حمّل التطبيق</button>
+<a href="https://github.com/mohamed20157/masr-diari/releases/download/android-latest/masr-diari.apk" download style="display:flex;align-items:center;gap:6px;background:#0f766e;color:#fff;text-decoration:none;border-radius:999px;padding:12px 20px;font-family:inherit;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)">🤖 تحميل تطبيق الأندرويد (APK)</a>
+<button onclick="var g=document.getElementById('iosGuide'); g.style.display = g.style.display==='none' ? 'block' : 'none'" style="display:flex;align-items:center;gap:6px;background:#fff;color:#0f766e;border:2px solid #0f766e;border-radius:999px;padding:10px 18px;font-family:inherit;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer">🍏 تثبيت على الآيفون</button>
+<div id="iosGuide" style="display:none;font-size:12px;line-height:1.8;color:#4a4036;background:rgba(255,250,240,.97);padding:10px 14px;border-radius:12px;border:1px solid #e8dcc8">1. افتحوا الموقع في سفاري<br>2. اضغطوا زرار المشاركة (المربع اللي فوقه سهم)<br>3. اختاروا "إضافة إلى الشاشة الرئيسية"<br>هيفتح كتطبيق مستقل بدون شريط سفاري</div>
+<div style="font-size:11px;line-height:1.5;color:#6b5d4f;background:rgba(255,250,240,.92);padding:4px 10px;border-radius:10px">عند تثبيت الـ APK فعّلوا "السماح بالتثبيت من مصادر غير معروفة" مرة واحدة</div>
+</div>
 </body>
 </html>
