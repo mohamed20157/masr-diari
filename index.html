@@ -226,15 +226,19 @@ function openReport(id) {
   box.innerHTML = `<div class="flex" style="margin:8px 0"><input id="rr-${id}" maxlength="300" placeholder="سبب البلاغ" style="flex:1;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px"><button class="btn sm" id="rs-${id}">إرسال</button></div><div class="muted" id="rm-${id}"></div>`;
   $('#rs-'+id).onclick = async () => { const t = $('#rr-'+id).value.trim(); if (!t) return; const { error } = await sb.from('reports').insert({ ad_id: id, reporter: profile.id, reason: t }); $('#rm-'+id).textContent = error ? error.message : 'وصل البلاغ للمشرف. شكراً.'; };
 }
+const CHATCH = {};
 async function openChat(a) {
   const box = $('#ch-' + a.id);
-  if (box.innerHTML) { box.innerHTML = ''; return; }
+  if (box.innerHTML) { box.innerHTML = ''; if (CHATCH[a.id]) { sb.removeChannel(CHATCH[a.id]); delete CHATCH[a.id]; } return; }
   if (!profile) { box.innerHTML = '<p class="muted">سجّل دخول عشان تراسل صاحب الإعلان. <a href="#/account">دخول</a></p>'; return; }
   if (a.owner === profile.id) { box.innerHTML = '<p class="muted">ده إعلانك.</p>'; return; }
   box.innerHTML = `<div class="form" style="margin:8px 0">${safetyHtml}<div id="m-${a.id}"></div><div class="flex"><input id="t-${a.id}" placeholder="رسالتك" style="flex:1;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px"><button class="btn solid" id="s-${a.id}">إرسال</button></div><div class="err" id="e-${a.id}"></div></div>`;
-  const load = async () => { const { data } = await sb.from('messages').select('*').eq('ad_id', a.id).or(`sender.eq.${profile.id},receiver.eq.${profile.id}`).order('created_at'); $('#m-'+a.id).innerHTML = (data||[]).map(m => `<div class="msg ${m.sender===profile.id?'me':''}">${esc(m.body)}</div>`).join(''); };
+  const load = async () => { const { data } = await sb.from('messages').select('*').eq('ad_id', a.id).or(`sender.eq.${profile.id},receiver.eq.${profile.id}`).order('created_at'); const el = $('#m-'+a.id); if (!el) return; el.innerHTML = (data||[]).map(m => `<div class="msg ${m.sender===profile.id?'me':''}">${esc(m.body)}</div>`).join(''); el.scrollTop = el.scrollHeight; };
   await load();
-  $('#s-'+a.id).onclick = async () => { const t = $('#t-'+a.id).value.trim(); if (!t) return; const { error } = await sb.from('messages').insert({ ad_id: a.id, sender: profile.id, sender_name: profile.name, receiver: a.owner, body: t }); if (error) $('#e-'+a.id).textContent = error.message; else { $('#t-'+a.id).value = ''; load(); } };
+  $('#m-'+a.id).style.cssText = 'max-height:240px;overflow:auto';
+  try { const ch = sb.channel('ad-' + a.id, { config: { broadcast: { self: false } } }); ch.on('broadcast', { event: 'new' }, () => load()).subscribe(); CHATCH[a.id] = ch; } catch (e) {}
+  $('#t-'+a.id).onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#s-'+a.id).click(); } };
+  $('#s-'+a.id).onclick = async () => { const t = $('#t-'+a.id).value.trim(); if (!t) return; const { error } = await sb.from('messages').insert({ ad_id: a.id, sender: profile.id, sender_name: profile.name, receiver: a.owner, body: t }); if (error) $('#e-'+a.id).textContent = error.message; else { $('#t-'+a.id).value = ''; load(); if (CHATCH[a.id]) CHATCH[a.id].send({ type: 'broadcast', event: 'new', payload: {} }); } };
 }
 function needLogin(msg) { $('#app').innerHTML = `<div class="form"><div class="card"><b>لازم تسجل دخول</b><p class="muted">${msg}</p><a class="btn solid" style="display:inline-grid;place-items:center;text-decoration:none" href="#/account">دخول أو حساب جديد</a></div></div>`; }
 
