@@ -7,11 +7,30 @@ const KEY = 'sb_publishable_wqn6uzZR9PTZYeWwQOnVaQ_RZxJlJwb';
 const H = { apikey: KEY, Authorization: 'Bearer ' + KEY };
 const get = async q => { const r = await fetch(SB + '/rest/v1/' + q, { headers: H }); if (!r.ok) throw new Error(q + ' ' + r.status); return r.json(); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const AR = '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', LAT = '01234567890123456789';
+const norm = t => String(t || '').replace(/[٠-٩۰-۹]/g, c => LAT[AR.indexOf(c)]);
+const PHONE = /\+?\d(?:[\d\s\-.()_\u200f\u200e]{4,}\d)/g;
+const hasPhone = t => (norm(t).match(PHONE) || []).some(x => x.replace(/\D/g, '').length >= 6) || /wa\.me|https?:|www\.|@|whatsapp/i.test(norm(t)) || /\d{6,}/.test(norm(t).replace(/[\s\-.]/g, ''));
+const MARK = /(للتواصل|التواصل|تواصل|واتساب|واتس|اتصال|اتصل|للاتصال|للاستفسار|رقم|جوال|موبايل|هاتف|تليفون|الاسم|اسمي|م\/|أ\/|مع\s*\/)/;
+// Public pages never carry contact details: cut the text at the first contact marker or phone-like number.
+const clean = t => {
+  t = String(t || '');
+  let cut = t.length;
+  const m = t.match(MARK); if (m) cut = Math.min(cut, m.index);
+  const n = norm(t); let mm; PHONE.lastIndex = 0;
+  while ((mm = PHONE.exec(n))) { if (mm[0].replace(/\D/g, '').length >= 6) { cut = Math.min(cut, mm.index); break; } }
+  const w = n.search(/wa\.me|https?:|www\.|@|whatsapp/i); if (w >= 0) cut = Math.min(cut, w);
+  let out = t.slice(0, cut);
+  if (cut < t.length) { const i = Math.max(out.lastIndexOf('.'), out.lastIndexOf('\n')); if (i > 20 && cut === t.length) out = out; }
+  out = out.replace(/[\s:،,\-–—]+$/, '').trim();
+  return hasPhone(out) ? '' : out;
+};
 const now = new Date().toISOString();
 const cats = Object.fromEntries((await get('categories?select=key,label')).map(c => [c.key, c.label]));
-const ads = (await get('ads?status=eq.approved&is_demo=eq.false&select=id,kind,title,city,to_city,detail,price,ad_date,created_at,expires_at&order=created_at.desc'))
+let ads = (await get('ads?status=eq.approved&is_demo=eq.false&select=id,kind,title,city,to_city,detail,price,ad_date,created_at,expires_at&order=created_at.desc'))
   .filter(a => !a.expires_at || a.expires_at > now);
 if (!Array.isArray(ads)) throw new Error('bad response');
+ads = ads.map(a => ({ ...a, title: clean(a.title), detail: clean(a.detail) })).filter(a => a.title && !hasPhone(a.title + ' ' + a.detail));
 fs.rmSync('ad', { recursive: true, force: true });
 const clip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 for (const a of ads) {
