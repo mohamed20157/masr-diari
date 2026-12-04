@@ -23,6 +23,8 @@ const clean = t => {
   let out = t.slice(0, cut);
   if (cut < t.length) { const i = Math.max(out.lastIndexOf('.'), out.lastIndexOf('\n')); if (i > 20 && cut === t.length) out = out; }
   out = out.replace(/[\s:،,\-–—]+$/, '').trim();
+  // Stricter mode: if contact words were cut, or a name-like token appears, keep only the first sentence.
+  if (cut < t.length || /(أنا|الأستاذ|الاستاذ|الحاج|الدكتور|أ\/|م\/|د\/|مهندس)\s/.test(out)) { const f = out.split(/[.؟!\n]/)[0].trim(); if (f.length >= 15) out = f; }
   return hasPhone(out) ? '' : out;
 };
 const now = new Date().toISOString();
