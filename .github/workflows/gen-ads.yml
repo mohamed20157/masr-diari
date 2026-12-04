@@ -1,0 +1,30 @@
+name: Generate static ad pages
+on:
+  schedule:
+    - cron: '*/20 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/gen-ads.mjs'
+      - '.github/workflows/gen-ads.yml'
+permissions:
+  contents: write
+concurrency:
+  group: gen-ads
+  cancel-in-progress: false
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generate
+        run: node scripts/gen-ads.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "masr-diari-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A ad sitemap.xml
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "Update static ad pages and sitemap" && git push; fi
