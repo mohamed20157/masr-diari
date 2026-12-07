@@ -9,7 +9,7 @@
     try {
       const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm');
       T.env.allowLocalModels = false;
-      S.pipe = await T.pipeline('feature-extraction', 'Xenova/multilingual-e5-small', { dtype: 'q8', progress_callback: onp || null });
+      S.pipe = await T.pipeline('feature-extraction', 'Xenova/paraphrase-multilingual-MiniLM-L12-v2', { dtype: 'q8', progress_callback: onp || null });
       S.state = 'ready';
       return true;
     } catch (e) { S.state = 'error'; S.err = e; return false; }
@@ -22,12 +22,12 @@
   S.search = async function (q, ads) {
     if (!S.ready() || !q) return [];
     const need = ads.filter(a => !S.emb.has(a.id));
-    if (need.length) { const v = await embed(need.map(txt), 'passage: '); need.forEach((a, i) => S.emb.set(a.id, v[i])); }
-    const qv = (await embed([q], 'query: '))[0];
+    if (need.length) { const v = await embed(need.map(txt), ''); need.forEach((a, i) => S.emb.set(a.id, v[i])); }
+    const qv = (await embed([q], ''))[0];
     const scored = ads.map(a => { const v = S.emb.get(a.id); let s = 0; for (let i = 0; i < qv.length; i++) s += qv[i] * v[i]; return { id: a.id, s }; }).sort((x, y) => y.s - x.s);
     S.scores = scored;
-    const top = scored[0].s, mean = scored.reduce((t, x) => t + x.s, 0) / scored.length, sd = Math.sqrt(scored.reduce((t, x) => t + (x.s - mean) ** 2, 0) / scored.length) || 1;
-    S.last = { q, ids: scored.filter(x => x.s >= top - 0.04 && (x.s - mean) / sd >= 0.9).slice(0, 10).map(x => x.id) };
+    const top = scored[0].s;
+    S.last = { q, ids: scored.filter(x => x.s >= 0.40 && x.s >= top - 0.10).slice(0, 10).map(x => x.id) };
     return S.last.ids;
   };
   window.SMART = S;
