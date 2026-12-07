@@ -26,7 +26,8 @@
     const qv = (await embed([q], 'query: '))[0];
     const scored = ads.map(a => { const v = S.emb.get(a.id); let s = 0; for (let i = 0; i < qv.length; i++) s += qv[i] * v[i]; return { id: a.id, s }; }).sort((x, y) => y.s - x.s);
     S.scores = scored;
-    S.last = { q, ids: scored.filter(x => x.s >= S.THRESH).map(x => x.id) };
+    const top = scored[0].s, mean = scored.reduce((t, x) => t + x.s, 0) / scored.length, sd = Math.sqrt(scored.reduce((t, x) => t + (x.s - mean) ** 2, 0) / scored.length) || 1;
+    S.last = { q, ids: scored.filter(x => x.s >= top - 0.04 && (x.s - mean) / sd >= 0.9).slice(0, 10).map(x => x.id) };
     return S.last.ids;
   };
   window.SMART = S;
