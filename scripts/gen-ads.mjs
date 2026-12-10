@@ -1,4 +1,5 @@
 // Generates static, crawlable pages /ad/<id>/index.html and sitemap.xml from approved, non-expired ads.
+// Regenerated on demand 2026-12-10 to drop expired ads (cron stalled).
 import fs from 'node:fs';
 import path from 'node:path';
 const BASE = 'https://masrdiari.work.gd';
